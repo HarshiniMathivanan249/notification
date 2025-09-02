@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Notifications</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #eee;
+      padding: 20px;
+    }
+    .panel {
+      width: 320px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 10px;
+    }
+    .panel h3 {
+      margin: 0 0 10px 0;
+      padding: 10px;
+      background: #4f46e5;
+      color: white;
+      border-radius: 6px;
+    }
+    .note {
+      border-bottom: 1px solid #ddd;
+      padding: 8px;
+      background: #f9f9f9;
+    }
+    .note.unread {
+      background: #dfe7ff;
+      font-weight: bold;
+    }
+    .note button {
+      margin-left: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="panel">
+  <h3> Notifications</h3>
+  <div id="list"></div>
+</div>
+
+<script>
+  let list = document.getElementById("list");
+  let id = 1;
+
+  function fetchNotification() {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        let texts = [
+          "New user joined",
+          "Order placed",
+          "Backup completed",
+          "Comment added",
+          "Low stock alert",
+          "Payment received"
+        ];
+        let random = Math.floor(Math.random() * texts.length);
+        resolve({ id: id++, message: texts[random] });
+      }, 1000);
+    });
+  }
+
+  function addNotification(note) {
+    let div = document.createElement("div");
+    div.className = "note unread";
+    div.innerHTML = note.message +
+      ' <button onclick="markRead(this)">Read</button>' +
+      ' <button onclick="removeNote(this)">Delete</button>';
+    list.prepend(div);
+  }
+
+  function markRead(btn) {
+    let parent = btn.parentNode;
+    parent.classList.remove("unread");
+  }
+
+  function removeNote(btn) {
+    let parent = btn.parentNode;
+    list.removeChild(parent);
+  }
+
+  async function startNotifications() {
+    setInterval(async () => {
+      let newNote = await fetchNotification();
+      addNotification(newNote);
+    }, 4000);
+  }
+
+  startNotifications();
+</script>
+
+</body>
+</html>
